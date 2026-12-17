@@ -49,3 +49,181 @@ void displayMainMenu(){
     cout<<"=================================================="<<endl;
     cout<<"Select your role (1-3): ";
 }
+
+bool verifyAdminPassword(){
+    string enteredPassword;
+    cout<<"Enter Admin Password: ";
+    cin>>enteredPassword;
+
+    if (enteredPassword == ADMIN_PASSWORD){
+        return true;
+    } else {
+        return false;
+    }
+}
+
+void managerMenu(){
+    int choice = 0;
+    int tournamentsPlayed = 0;
+    int tournamentsWon = 0;
+
+    do {
+        cout<<"--- MANAGER MENU ---"<<endl;
+        cout<<"1. View Available Players"<<endl;
+        cout<<"2. Draft Squad & Play Tournament"<<endl;
+        cout<<"3. View Tournament History"<<endl;
+        cout<<"4. Back to Main Menu"<<endl;
+        cout<<"Enter your choice (1-4): ";
+        cin>>choice;
+
+        switch (choice){
+        case 1:
+            cout<<"Opening Player Market..."<<endl;
+            displayAllPlayers(totalPlayers,true); // passing it as true so managers can only view available players
+            break;
+        case 2:
+            {
+            cout<<"Starting Squad Draft..."<<endl;
+            draftUserSquad();
+            generateAITeams(teamSquads, isDrafted, totalPlayers);
+
+            int initialTeams[TOTAL_TEAMS];
+            for (int i = 0; i < TOTAL_TEAMS; i++){
+                initialTeams[i] = i;
+            }
+
+            int championID = playKnockoutRound(initialTeams, TOTAL_TEAMS);
+            updateManagerRecord(championID, tournamentsPlayed, tournamentsWon);
+            saveTournamentResult(championID);
+            break;
+        }
+        case 3:
+            cout<<"Loading Tournament History..."<<endl;
+            viewTournamentHistory();
+            break;
+        case 4:
+            cout<<"Returning To Main Menu..."<<endl;
+            break;
+        default:
+            cout<<"Invalid choice! Please enter 1 to 4."<<endl;
+            break;
+        }
+    } while (choice != 4);
+}   
+
+void adminMenu(){
+    int choice;
+    do {
+        cout<<"--- ADMIN MENU ---"<<endl;
+        cout<<"1. View All Players"<<endl;
+        cout<<"2. Add New Player"<<endl;
+        cout<<"3. Edit Player Stats or Cost"<<endl;
+        cout<<"4. Reset Tournament History"<<endl;
+        cout<<"5. Back to Main Menu"<<endl;
+        cout<<"Enter your choice (1-5): ";
+        cin>>choice;
+
+        switch(choice){
+            case 1:
+                cout<<"Displaying All Players..."<<endl;
+                displayAllPlayers(totalPlayers,false); // passing it as false so admin can view both drafted and available players
+                break;
+            case 2:
+                cout<<"Adding a New Player..."<<endl;
+                addNewPlayer();
+                break;
+            case 3:
+                cout<<"Editing Player..."<<endl;
+                editPlayerInDatabase();
+                break;
+            case 4:
+                cout<<"Resetting Tournament Records..."<<endl;
+                resetTournamentHistory();
+                break;
+            case 5:
+                cout<<"Returning to Main Menu..."<<endl;
+                break;
+            default:
+                cout<<"Invalid Choice! Please enter 1 to 5"<<endl;
+                break;
+        }
+    } while (choice != 5);
+}
+
+void loadPlayersFromFile(){
+    ifstream inFile("players.txt"); // open the file for reading (like cin, but from a file).
+
+    if (!inFile){ // file missing or wrong name/folder.
+        cout<<"Error: Could not open players.txt!"<<endl;
+        return;
+    }
+
+    totalPlayers = 0;
+
+    // Keep reading 5 values per line until the file ends or the arrays are full.
+    while (totalPlayers < MAX_PLAYERS &&
+           inFile>>playerNames[totalPlayers]
+                 >>playerCost[totalPlayers]
+                 >>playerStats[totalPlayers][0]   // attack
+                 >>playerStats[totalPlayers][1]   // defense
+                 >>playerStats[totalPlayers][2]){ // stamina
+        isDrafted[totalPlayers] = false; // nobody has drafted this player yet.
+        totalPlayers++;
+    }
+
+    inFile.close();
+    cout<<"Loaded "<<totalPlayers<<" players from database."<<endl;
+}
+
+void addNewPlayer(){
+    if (totalPlayers >= MAX_PLAYERS){
+        cout<<"Database is full! Cannot Add New Players";
+        return;
+    }
+
+    string newName;
+    int newCost, newAtt, newDef, newSta;
+
+    cout<<"Enter Player Name: ";
+    cin>>newName;
+
+    cout<<"Enter Player Cost(10 to 30): ";
+    cin>>newCost;
+
+    cout<<"Enter Player Attack(1 to 99): ";
+    cin>>newAtt;
+
+    cout<<"Enter player Defense(1 to 99): ";
+    cin>>newDef;
+
+    cout<<"Enter player Stamina(1 to 99): ";
+    cin>>newSta;
+
+    playerNames[totalPlayers] = newName;
+    playerCost[totalPlayers] = newCost;
+    playerStats[totalPlayers][0] = newAtt;
+    playerStats[totalPlayers][1] = newDef;
+    playerStats[totalPlayers][2] = newSta;
+    isDrafted[totalPlayers] = false;
+
+    ofstream outFile("players.txt", ios::app);
+
+    if (!outFile)
+    {
+        cout<<"Error: Could not open players.txt to save!"<<endl;
+        return;
+    }
+
+    outFile << endl // use of endl here incase 40th player entry didnt end the line, this will take the new entry straight to next line
+            << newName << " "
+            << newCost << " "
+            << newAtt << " "
+            << newDef << " "
+            << newSta;
+
+    outFile.close();
+
+    totalPlayers++;
+
+    cout << "Player added and saved to database successfully!" << endl;
+}
