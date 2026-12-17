@@ -227,3 +227,98 @@ void addNewPlayer(){
 
     cout << "Player added and saved to database successfully!" << endl;
 }
+void displayAllPlayers(int count, bool onlyAvailable){
+    cout<<"------------------------------------------------------------------"<<endl;
+    cout<<"ID\tName\t\tCost\tATT\tDEF\tSTA\tStatus"<<endl;
+    cout<<"------------------------------------------------------------------"<<endl;
+
+    for(int i = 0; i < count; i++){
+        if (onlyAvailable == true && isDrafted[i] == true){
+            continue;
+        }
+
+        cout << i + 1 << "\t";
+        cout << playerNames[i];
+        if (playerNames[i].length() < 8){
+            cout << "\t\t";
+        } else {
+            cout << "\t";
+        }
+        cout << playerCost[i] << "\t";
+        cout << playerStats[i][0] << "\t";
+        cout << playerStats[i][1] << "\t";
+        cout << playerStats[i][2] << "\t";
+
+        if (isDrafted[i] == true){
+            cout<<"Drafted"<<endl;
+        }else{
+            cout<<"Available"<<endl; 
+        }
+        
+    }
+
+    cout<<"------------------------------------------------------------------"<<endl;
+
+}
+
+void editPlayerInDatabase(){
+
+    if (totalPlayers <= 0)
+    {
+        cout<<"No players available in the database!"<<endl;
+        return;
+    }
+
+    displayAllPlayers(totalPlayers,false);
+
+    int playerID;
+
+    cout<<"Enter the Player ID to edit (1 to "<<totalPlayers<<"): ";
+    cin>>playerID;
+
+    if (playerID < 1 || playerID > totalPlayers)
+    {
+        cout<<"Invalid Player ID!"<<endl;
+        return;
+    }
+
+    int index = playerID - 1;
+
+    cout<<"\nEditing Player: "<<playerNames[index]<<endl;
+
+    cout<<"Enter new Cost in coins: ";
+    cin>>playerCost[index];
+
+    cout<<"Enter new Attack rating (1-99): ";
+    cin>>playerStats[index][0];
+
+    cout<<"Enter new Defense rating (1-99): ";
+    cin>>playerStats[index][1];
+
+    cout<<"Enter new Stamina rating (1-99): ";
+    cin>>playerStats[index][2];
+
+
+    ofstream outFile("players.txt");
+
+    if (!outFile){
+        cout<<"Error: Could not open players.txt to save changes!"<<endl;
+        return;
+    }
+
+    for (int i = 0; i < totalPlayers; i++){
+        outFile << playerNames[i] << " "
+                << playerCost[i] << " "
+                << playerStats[i][0] << " "
+                << playerStats[i][1] << " "
+                << playerStats[i][2];
+
+        if (i < totalPlayers - 1){
+            outFile<<endl;
+        }
+    }
+
+    outFile.close();
+
+    cout<<"Player updated and saved to players.txt successfully!"<<endl;
+}
