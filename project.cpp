@@ -548,3 +548,136 @@ int calculateTeamPower(int teamID, int tactic){
 
     return basePower;
 }
+int simulateMatch(int teamA, int teamB, int* scoreA, int* scoreB){
+    cout<<"\n--------------------------------------------------"<<endl;
+    cout<<"MATCH: "<<teamNames[teamA]<<" VS "<<teamNames[teamB]<<endl;
+    cout<< "--------------------------------------------------"<<endl;
+
+    int tacticA,tacticB;
+
+    // Choose tactic for Team A
+    if (teamA == 0)
+    {
+        while (true)
+        {
+            cout << "Choose your tactic for " << teamNames[0]
+                 << " (1 = Attack, 2 = Balanced, 3 = Defend): ";
+
+            cin >> tacticA;
+
+            if (cin.fail() || tacticA < 1 || tacticA > 3)
+            {
+                cin.clear();
+                cin.ignore(10000, '\n');
+
+                cout << "Invalid tactic! Please enter 1, 2, or 3."
+                     << endl;
+            }
+            else
+            {
+                break;
+            }
+        }
+    }
+    else
+    {
+        tacticA = (rand() % 3) + 1;
+    }
+
+    // Choose tactic for Team B
+    if (teamB == 0)
+    {
+        while (true)
+        {
+            cout << "Choose your tactic for " << teamNames[0]
+                 << " (1 = Attack, 2 = Balanced, 3 = Defend): ";
+
+            cin >> tacticB;
+
+            if (cin.fail() || tacticB < 1 || tacticB > 3)
+            {
+                cin.clear();
+                cin.ignore(10000, '\n');
+
+                cout << "Invalid tactic! Please enter 1, 2, or 3."
+                     << endl;
+            }
+            else
+            {
+                break;
+            }
+        }
+    }
+    else
+    {
+        tacticB = (rand() % 3) + 1;
+    }
+
+    // Calculate team powers
+    int powerA = calculateTeamPower(teamA, tacticA);
+    int powerB = calculateTeamPower(teamB, tacticB);
+
+    // Calculate goals
+    int goalsA = ((powerA - 360) / 20) + (rand() % 3);
+    int goalsB = ((powerB - 360) / 20) + (rand() % 3);
+
+    if (goalsA < 0)
+        goalsA = 0;
+
+    if (goalsB < 0)
+        goalsB = 0;
+
+    // Store scores using pointer dereferencing
+    *scoreA = goalsA;
+    *scoreB = goalsB;
+
+    cout << "\nFull-Time Score: " << teamNames[teamA]
+         << " " << *scoreA << " - " << *scoreB
+         << " " << teamNames[teamB] << endl;
+
+    // Determine winner
+    if (*scoreA > *scoreB)
+    {
+        cout << "Winner: " << teamNames[teamA] << endl;
+        return teamA;
+    }
+    else if (*scoreB > *scoreA)
+    {
+        cout << "Winner: " << teamNames[teamB] << endl;
+        return teamB;
+    }
+    else
+    {
+        cout << "\nMatch is tied! Heading to a Penalty Shootout..."
+             << endl;
+
+        int penA = (rand() % 5) + 1;
+        int penB = (rand() % 5) + 1;
+
+        // Sudden death if penalties are equal
+        if (penA == penB)
+        {
+            if ((rand() % 2) == 0)
+                penA++;
+            else
+                penB++;
+        }
+
+        cout << "Penalty Shootout: " << teamNames[teamA]
+             << " (" << penA << ") - (" << penB << ") "
+             << teamNames[teamB] << endl;
+
+        if (penA > penB)
+        {
+            cout << "Winner on Penalties: "
+                 << teamNames[teamA] << endl;
+            return teamA;
+        }
+        else
+        {
+            cout << "Winner on Penalties: "
+                 << teamNames[teamB] << endl;
+            return teamB;
+        }
+    }
+}
