@@ -322,3 +322,130 @@ void editPlayerInDatabase(){
 
     cout<<"Player updated and saved to players.txt successfully!"<<endl;
 }
+
+void resetTournamentHistory(){
+    char confirm;
+
+    cout<<"Are you sure you want to erase all tournament history? (y/n): ";
+    cin>>confirm;
+
+    if (confirm != 'y' && confirm != 'Y'){
+        cout<<"Reset cancelled."<<endl;
+        return;
+    }
+
+    ofstream outFile("tournament_history.txt", ios::trunc); // ios::trunc erases all existing content in a file when opened
+
+    if (!outFile){
+        cout<<"Error: Could not access tournament_history.txt!"<<endl;
+        return;
+    }
+
+    outFile.close();
+
+    cout<<"Tournament history has been cleared successfully!"<<endl;
+}
+
+void draftUserSquad()
+{
+    
+    for (int i = 0; i < totalPlayers; i++){
+        isDrafted[i] = false;
+    }
+
+    cout<<"Enter your team name (single word, no spaces): ";
+    cin>>teamNames[0];
+
+    
+    int budget = 125;
+    int pickedCount = 0;
+
+
+    while (pickedCount < SQUAD_MEMBERS){
+        cout << "\nBudget Remaining: " << budget << " coins" << endl;
+        cout << "Players Drafted: " << pickedCount
+             << " / " << SQUAD_MEMBERS << endl;
+
+        displayAllPlayers(totalPlayers, true);
+
+        int playerID;
+
+        cout<<"Enter Player ID to draft (1 to "
+            << totalPlayers<<"): ";
+        cin>>playerID;
+
+        if (playerID < 1 || playerID > totalPlayers)
+        {
+            cout<<"Invalid Player ID! Try again."<<endl;
+            continue;
+        }
+
+
+        int index = playerID - 1;
+
+        if (isDrafted[index] == true){
+            cout<<"You already drafted this player! Choose someone else."<<endl;
+            continue;
+        }
+
+        if (playerCost[index] > budget){
+            cout<<"Not enough coins! Pick a cheaper player."<<endl;
+            continue;
+        }
+
+    
+        teamSquads[0][pickedCount] = index;
+
+        isDrafted[index] = true;
+
+        budget = budget - playerCost[index];
+
+        pickedCount++;
+
+        cout<<playerNames[index]<<" joined "
+            <<teamNames[0] << "!"<<endl;
+
+        if (pickedCount < SQUAD_MEMBERS){
+            int cheapestCost = 9999;
+
+            for (int i = 0; i < totalPlayers; i++)
+            {
+                if (isDrafted[i] == false &&
+                    playerCost[i] < cheapestCost)
+                {
+                    cheapestCost = playerCost[i];
+                }
+            }
+
+
+            if (budget < cheapestCost){
+                cout << "\nYou ran out of coins before finishing a 5-man squad!" << endl;
+                cout << "Restarting your draft..." << endl;
+
+                budget = 125;
+                pickedCount = 0;
+
+                for (int i = 0; i < totalPlayers; i++)
+                {
+                    isDrafted[i] = false;
+                }
+            }
+        }
+    }
+
+    
+    cout<<"\nSquad draft complete! Your 5 players are ready."<<endl;
+
+    cout<<"\nYour Team: " << teamNames[0]<<endl;
+
+    cout<<"\nYour Squad:"<<endl;
+
+    for (int i = 0; i < SQUAD_MEMBERS; i++){
+        int index = teamSquads[0][i];
+
+        cout<<i + 1<<". "<<playerNames[index]
+            <<" - "<<playerCost[index]<<" coins"<<endl;
+    }
+
+}
+
