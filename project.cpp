@@ -448,4 +448,103 @@ void draftUserSquad()
     }
 
 }
+void generateAITeams(int squads[][SQUAD_MEMBERS], bool drafted[], int num){
 
+    teamNames[1] = "Real_Madrid";
+    teamNames[2] = "Man_United";
+    teamNames[3] = "Bayern";
+    teamNames[4] = "Liverpool";
+    teamNames[5] = "Arsenal";
+    teamNames[6] = "Barcelona";
+    teamNames[7] = "PSG";
+
+    int availableCount = 0;
+
+    for (int i = 0; i < num; i++){
+        if (drafted[i] == false){
+            availableCount++;
+        }
+    }
+
+    if (availableCount < (TOTAL_TEAMS - 1) * SQUAD_MEMBERS){
+        cout<<"Not enough available players to generate AI teams!"<<endl;
+        return;
+    }
+
+    for (int team = 1; team < TOTAL_TEAMS; team++){
+        int picked = 0;
+
+        while (picked < SQUAD_MEMBERS){
+            int randIndex = rand() % num; // Generate random player index
+
+            if (drafted[randIndex] == false){ // Check if player is available
+                squads[team][picked] = randIndex; // Assign player to AI team
+
+                drafted[randIndex] = true; // Mark player as drafted
+
+                picked++;
+            }
+        }
+    }
+
+    
+    cout<<"\n=========================================="<<endl;
+    cout<<"        ALL 8 TOURNAMENT ROSTERS          "<<endl;
+    cout<<"=========================================="<<endl;
+
+    for (int t = 0; t < TOTAL_TEAMS; t++){
+        cout << "\nTeam " << t + 1 << ": " << teamNames[t] << endl;
+
+        for (int p = 0; p < SQUAD_MEMBERS; p++){
+            int playerIndex = squads[t][p];
+
+            cout << "   - " << playerNames[playerIndex]
+                 << " (ATT: " << playerStats[playerIndex][0]
+                 << ", DEF: " << playerStats[playerIndex][1]
+                 << ", STA: " << playerStats[playerIndex][2]
+                 << ")" << endl;
+        }
+
+        cout<<endl;
+    }
+}
+
+int calculateTeamPower(int teamID, int tactic){
+    int totalAtt = 0;
+    int totalDef = 0;
+    int totalSta = 0;
+
+    for(int i = 0; i < SQUAD_MEMBERS; i++){
+        int playerindex = teamSquads[teamID][i];
+
+        totalAtt += playerStats[playerindex][0];
+        totalDef += playerStats[playerindex][1];
+        totalSta += playerStats[playerindex][2];
+    }
+
+    int basePower = (totalAtt + totalDef + totalSta) / 3;
+
+    switch (tactic){
+    case 1:
+        if (totalAtt > totalDef){
+                basePower += 15;
+            }else{
+                basePower -= 10;
+            }
+        break;
+    case 2:
+        basePower += 5;
+        break;
+    case 3:
+        if (totalDef >= totalAtt){
+                basePower += 15;
+            }else{
+                basePower -= 10;
+            }
+        break;  
+    default:
+        break;
+    }
+
+    return basePower;
+}
