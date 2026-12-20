@@ -681,3 +681,106 @@ int simulateMatch(int teamA, int teamB, int* scoreA, int* scoreB){
         }
     }
 }
+int playKnockoutRound(int activeTeams[], int numTeams){
+    if (numTeams == 1){
+        cout<<"\n=================================================="<<endl;
+        cout<<"   TOURNAMENT CHAMPION: "<<teamNames[activeTeams[0]]<<endl;
+        cout<<"=================================================="<<endl;
+
+        return activeTeams[0];
+    }
+
+    cout << "\n";
+
+    if (numTeams == 8)
+    {
+        cout << "================ QUARTER-FINALS ================"
+             << endl;
+    }
+    else if (numTeams == 4)
+    {
+        cout << "================= SEMI-FINALS =================="
+             << endl;
+    }
+    else if (numTeams == 2)
+    {
+        cout << "================== GRAND FINAL ================="
+             << endl;
+    }
+
+    // Array to store winners
+    int nextRoundTeams[4];
+    int matchIndex = 0;
+
+    // Pair teams and simulate matches
+    for (int i = 0; i < numTeams; i += 2)
+    {
+        int teamA = activeTeams[i];
+        int teamB = activeTeams[i + 1];
+
+        int goalsA = 0;
+        int goalsB = 0;
+
+        // Simulate match and get winner
+        int winner = simulateMatch(teamA, teamB, &goalsA, &goalsB);
+
+        // Store winner for next round
+        nextRoundTeams[matchIndex] = winner;
+        matchIndex++;
+    }
+
+    // RECURSION: Move to the next round
+    return playKnockoutRound(nextRoundTeams, numTeams / 2);
+} 
+
+void updateManagerRecord(int championID, int& played, int& won){
+    played++;
+
+    if (championID == 0){
+        won++;
+        cout << "\nCONGRATULATIONS! You led " << teamNames[0] << " to glory!" << endl;
+    } else {
+        cout << "\nTough luck! " << teamNames[championID] << " won the trophy this time." << endl;
+    }
+
+    cout << "--------------------------------------------------" << endl;
+    cout << "MANAGER CAREER RECORD (Current Session)" << endl;
+    cout << "Tournaments Played: " << played << endl;
+    cout << "Tournaments Won:    " << won << endl;
+    cout << "--------------------------------------------------" << endl;
+}
+
+void saveTournamentResult(int championID){
+    // Open file in append mode
+    ofstream outFile("tournament_history.txt", ios::app);
+
+    // Check if file opened successfully
+    if (!outFile)
+    {
+        cout << "Error: Could not save to tournament_history.txt!"
+             << endl;
+        return;
+    }
+
+    // Determine manager's result
+    string status;
+
+    if (championID == 0)
+    {
+        status = "CHAMPION";
+    }
+    else
+    {
+        status = "Eliminated";
+    }
+
+    // Write tournament summary
+    outFile << "Manager Club: " << teamNames[0]
+            << " | Tournament Winner: " << teamNames[championID]
+            << " | Result: " << status << endl;
+
+    // Close file
+    outFile.close();
+
+    cout << "Tournament result saved to history!" << endl;
+}
