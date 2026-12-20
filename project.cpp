@@ -784,3 +784,102 @@ void saveTournamentResult(int championID){
 
     cout << "Tournament result saved to history!" << endl;
 }
+void viewTournamentHistory(){
+    // Open tournament history file
+    
+    ifstream inFile("tournament_history.txt");
+
+    // Check if file exists
+    if (!inFile)
+
+    {
+
+        cout << "No tournament history found yet. "
+             << "Play a tournament first!" << endl;
+        return;
+
+    }
+
+
+    // Display decorated header
+    cout << "\n=================================================================="
+         << endl;
+    cout << "                     PAST TOURNAMENT HISTORY"
+         << endl;
+    cout << "=================================================================="
+         << endl;
+
+    string line;
+
+    bool hasRecords = false;
+
+
+    // Read and display every line
+    while (getline(inFile, line))
+    {
+
+        if (line != "")
+        {
+            cout << line << endl;
+            hasRecords = true;
+        }
+    }
+
+
+    // Check if history is empty
+    if (hasRecords == false)
+    {
+        cout << "Tournament history is currently empty."
+
+             << endl;
+    }
+
+    // Close file
+    inFile.close();
+
+    cout << "=================================================================="<< endl;
+}
+
+
+int main(){
+
+
+    srand(time(0)); // this starts our time clock for random generation. This will later help with auto generating teams, random goals and penalty shootouts.
+    loadPlayersFromFile();
+
+    int rolechoice;
+
+    do {
+        displayMainMenu();
+        cin>>rolechoice;
+
+        switch(rolechoice){  // switch statement to enter either manager or admin menu, or exiting the program
+        case 1:
+
+            cout<<"Entering Manager mode..."<<endl;
+            managerMenu();
+            break;
+
+
+        case 2:
+            if (verifyAdminPassword() == true){
+                cout<<"Access granted! Entering Admin mode..."<<endl;
+                adminMenu();
+            } else {
+                cout<<"Wrong Password! Access denied."<<endl;
+            }
+            break;
+            case 3:
+                cout<<"Exiting game, Goodbye!";
+                break;
+        default:
+            cout<<"Invalid choice, Please choose 1 , 2 or 3"<<endl;
+            break;
+        }
+
+    } while (rolechoice != 3);
+    
+ 
+
+    return 0;
+}
